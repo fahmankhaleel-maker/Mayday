@@ -14,6 +14,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dev.ffmpegkit.llama.Llama
 import dev.ffmpegkit.llama.LlamaConfig
+import dev.ffmpegkit.llama.LlamaModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,7 +31,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private lateinit var voice: Button
     private lateinit var load: Button
     private lateinit var tts: TextToSpeech
-    private var model: Any? = null
+    private var model: LlamaModel? = null
     private val history = StringBuilder()
     private val pickModel = 501
     private val speechRequest = 502
@@ -171,7 +172,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 val fullPrompt = "You are MAYDAY, a concise, calm, helpful personal assistant. Be honest about limitations. Do not claim to perform phone actions unless the app actually did them.\\n\\nConversation:\\n$history\\nUser: $prompt"
                 val answer = withContext(Dispatchers.IO) {
                     Llama.complete(
-                        active as dev.ffmpegkit.llama.Llama.Model,
+                        active,
                         prompt = fullPrompt,
                         systemPrompt = "You are MAYDAY. Answer clearly and safely.",
                         maxTokens = 180
@@ -200,7 +201,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         try {
             val active = model
             if (active != null) lifecycleScope.launch(Dispatchers.IO) {
-                try { Llama.releaseModel(active as dev.ffmpegkit.llama.Llama.Model) } catch (_: Exception) {}
+                try { Llama.releaseModel(active) } catch (_: Exception) {}
             }
             if (::tts.isInitialized) { tts.stop(); tts.shutdown() }
         } finally { super.onDestroy() }
